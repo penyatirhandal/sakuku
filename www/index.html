@@ -3021,7 +3021,10 @@
         try {
           const { Filesystem, Share } = cap.Plugins;
           let data = content;
-          let encoding;
+          const writeOptions = {
+            path: filename,
+            directory: 'CACHE'
+          };
 
           if (isBinary) {
             const bytes = ArrayBuffer.isView(content)
@@ -3033,17 +3036,15 @@
               binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
             }
             data = btoa(binary);
-            encoding = 'base64';
+            // Penting: data biner ditulis sebagai base64 TANPA `encoding`.
+            // Jika `encoding` diisi, Capacitor menulis string base64 sebagai teks biasa
+            // sehingga file PDF rusak. Tanpa `encoding`, plugin men-decode base64 ke byte asli.
           } else {
-            encoding = 'utf8';
+            writeOptions.encoding = 'utf8';
           }
+          writeOptions.data = data;
 
-          const written = await Filesystem.writeFile({
-            path: filename,
-            data: data,
-            directory: 'CACHE',
-            encoding: encoding
-          });
+          const written = await Filesystem.writeFile(writeOptions);
 
           try {
             await Share.share({
