@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SakuKu - Pencatat Keuangan Pribadi</title>
+  <meta name="theme-color" content="#f8fafc" />
+
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+
+  <!-- Font lokal (offline): Inter -->
+  <link rel="stylesheet" href="assets/fonts.css" />
+
+  <!-- Chart.js (lokal, offline) -->
+  <script src="assets/vendor/chart.umd.js"></script>
+  <!-- Lucide Icons (lokal, offline) -->
+  <script src="assets/vendor/lucide.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       CSS KUSTOM MANDIRI - SAKUKU (TANPA BERGANTUNG PADA TAILWIND CDN)
+       ===================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --slate-dark: #0f172a;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --radius-full: 9999px;
+
+      --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .min-w-0 {
+      min-width: 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    /* Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 250, 252, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: block;
+      flex-shrink: 0;
+      object-fit: contain;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all var(--transition);
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      min-height: 32px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: var(--slate-dark);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1e293b; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); border-color: var(--border-hover); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover { background: #047857; }
+
+    .btn-emerald-soft {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .btn-emerald-soft:hover { background: #d1fae5; }
+
+    .btn-indigo-soft {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+    .btn-indigo-soft:hover { background: #e0e7ff; }
+
+    .btn-rose-soft {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+    .btn-rose-soft:hover { background: #ffe4e6; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-main); }
+
+    /* Main Content */
+    .main-content {
+      padding-top: 20px;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      min-width: 0;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .card-clickable {
+      cursor: pointer;
+    }
+    .card-clickable:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-kpi {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .grid-kpi-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-kpi-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .grid-dashboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-dashboard {
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .grid-cards.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* KPI Card */
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 12px;
+      color: var(--text-main);
+    }
+
+    @media (min-width: 640px) {
+      .kpi-value { font-size: 22px; }
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .text-emerald { color: var(--emerald) !important; }
+    .text-rose { color: var(--rose) !important; }
+    .text-indigo { color: var(--indigo) !important; }
+    .text-amber { color: var(--amber) !important; }
+    .text-muted { color: var(--text-muted) !important; }
+
+    .bg-slate-soft { background: var(--bg-subtle); color: var(--text-main); }
+    .bg-emerald-soft { background: var(--emerald-bg); color: var(--emerald); }
+    .bg-rose-soft { background: var(--rose-bg); color: var(--rose); }
+    .bg-indigo-soft { background: var(--indigo-bg); color: var(--indigo); }
+    .bg-amber-soft { background: var(--amber-bg); color: var(--amber); }
+
+    /* Chart Container */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    .segmented-btn.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 240px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .chart-wrapper { height: 270px; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-indigo { background: var(--indigo-bg); color: var(--indigo); }
+    .badge-slate { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.4s ease;
+    }
+
+    /* Lists */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .tx-item:hover {
+      background: #fff;
+      border-color: var(--border-color);
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tx-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tx-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .tx-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Quick Stack in Dashboard */
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Piutang Specific Styles */
+    .piutang-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .piutang-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .piutang-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .piutang-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .piutang-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-page);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid #f1f5f9;
+    }
+
+    .piutang-stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-light);
+    }
+
+    .piutang-stat-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    @media (min-width: 480px) {
+      .piutang-stat-val { font-size: 13px; }
+    }
+
+    .piutang-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .piutang-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .piutang-history {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .piutang-history.open {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .history-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition);
+    }
+
+    .chip.active {
+      background: var(--slate-dark);
+      color: #fff;
+      border-color: var(--slate-dark);
+    }
+
+    /* Quick-Fill Pills inside Payment Modal */
+    .quick-fill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quick-pill {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition);
+      text-align: center;
+    }
+
+    .quick-pill:hover {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    /* Floating Bottom Dock */
+    .dock-wrapper {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: calc(100% - 24px);
+      max-width: 480px;
+    }
+
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow-dock);
+      border-radius: var(--radius-full);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .dock-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+
+    @media (min-width: 520px) {
+      .dock-btn {
+        flex-direction: row;
+        gap: 6px;
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+    }
+
+    .dock-btn:hover {
+      color: var(--text-main);
+      background: rgba(241, 245, 249, 0.8);
+    }
+
+    .dock-btn.active {
+      background: var(--slate-dark);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Modal (Bottom Sheet on Mobile, Centered on Desktop) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeBg 0.18s ease-out;
+    }
+
+    @keyframes fadeBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (min-width: 640px) {
+      .modal-overlay {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-box {
+        border-radius: 20px;
+        border: 1px solid var(--border-color);
+      }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text-main); }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--slate-dark);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .info-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast {
+      background: var(--slate-dark);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 0.2s ease-out;
+      pointer-events: auto;
+    }
+
+    .toast.success { background: #065f46; }
+    .toast.error { background: #9f1239; }
+
+    /* Helper visibility */
+    .hide-mobile { display: none; }
+    @media (min-width: 640px) {
+      .hide-mobile { display: inline; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Logo SakuKu" class="brand-icon" />
+        <div class="min-w-0">
+          <div class="brand-title">SakuKu</div>
+          <div class="brand-sub truncate">Pencatat Keuangan Minimalis</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" onclick="resetDemoData()" title="Reset ke data contoh">
+          <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+          <span class="hide-mobile">Reset</span>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openAddTransactionModal()">
+          <i data-lucide="plus" style="width:15px;height:15px;"></i>
+          <span>Transaksi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container main-content">
+
+    <!-- 1. DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Ringkasan Keuangan</h1>
+          <p class="section-sub">Pantau arus kas, saldo dompet, dan progres target Anda</p>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label truncate">Total Saldo</span>
+            <span class="kpi-icon bg-slate-soft"><i data-lucide="landmark" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="kpi-balance" class="kpi-value tabular-nums truncate">Rp 0</p>
+          <p id="kpi-wallet-count" class="kpi-meta truncate">0 dompet aktif</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label truncate">Pemasukan</span>
+            <span class="kpi-icon bg-emerald-soft"><i data-lucide="arrow-down-left" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="kpi-income" class="kpi-value text-emerald tabular-nums truncate">Rp 0</p>
+          <p class="kpi-meta truncate">Total tercatat</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label truncate">Pengeluaran</span>
+            <span class="kpi-icon bg-rose-soft"><i data-lucide="arrow-up-right" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="kpi-expense" class="kpi-value text-rose tabular-nums truncate">Rp 0</p>
+          <p class="kpi-meta truncate">Total tercatat</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label truncate">Total Tabungan</span>
+            <span class="kpi-icon bg-indigo-soft"><i data-lucide="piggy-bank" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="kpi-savings" class="kpi-value text-indigo tabular-nums truncate">Rp 0</p>
+          <p id="kpi-savings-count" class="kpi-meta truncate">0 target aktif</p>
+        </div>
+      </div>
+
+      <!-- Chart + Quick Status -->
+      <div class="grid-dashboard">
+        <div class="card">
+          <div class="chart-header">
+            <div>
+              <h3 style="font-size:14px;font-weight:700;">Traffic Keuangan</h3>
+              <p style="font-size:12px;color:var(--text-muted);">Perbandingan pemasukan & pengeluaran</p>
+            </div>
+            <div class="segmented">
+              <button class="segmented-btn" data-range="7" onclick="setChartRange(7)">7 Hari</button>
+              <button class="segmented-btn active" data-range="30" onclick="setChartRange(30)">30 Hari</button>
+              <button class="segmented-btn" data-range="all" onclick="setChartRange('all')">Semua</button>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="cashflowChart"></canvas>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card card-clickable" onclick="switchTab('debts')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-rose">Utang Belum Lunas</span>
+              <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-light);"></i>
+            </div>
+            <p id="quick-debt" class="kpi-value tabular-nums" style="margin-top:10px;font-size:19px;">Rp 0</p>
+            <p id="quick-debt-count" class="kpi-meta">0 catatan aktif</p>
+          </div>
+
+          <div class="card card-clickable" onclick="switchTab('receivables')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-emerald">Sisa Piutang Aktif</span>
+              <i data-lucide="chevron-right" style="width:16px;height:16px;color:var(--text-light);"></i>
+            </div>
+            <p id="quick-receivable" class="kpi-value tabular-nums" style="margin-top:10px;font-size:19px;">Rp 0</p>
+            <p id="quick-receivable-count" class="kpi-meta">0 catatan aktif</p>
+          </div>
+
+          <div class="card card-clickable" onclick="switchTab('savings')">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-indigo">Progres Tabungan</span>
+              <span id="quick-savings-pct" style="font-size:12px;font-weight:700;color:var(--indigo);" class="tabular-nums">0%</span>
+            </div>
+            <div class="progress-track" style="margin-top:12px;">
+              <div id="quick-savings-bar" class="progress-fill" style="width:0%;background:var(--indigo);"></div>
+            </div>
+            <p id="quick-savings-sub" class="kpi-meta tabular-nums" style="margin-top:8px;">Rp 0 dari Rp 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h3 style="font-size:15px;font-weight:700;">Transaksi Terbaru</h3>
+          <button class="btn btn-ghost btn-sm" onclick="openAddTransactionModal()">+ Catat Baru</button>
+        </div>
+        <div id="recent-transactions-list" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. WALLETS VIEW -->
+    <section id="view-wallets" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Dompet Saya</h1>
+          <p class="section-sub">Kelola sumber dana tunai, rekening bank, dan e-wallet</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddWalletModal()">
+          <i data-lucide="plus" style="width:16px;height:16px;"></i>
+          <span>Tambah Dompet</span>
+        </button>
+      </div>
+      <div id="wallets-grid" class="grid-cards cols-3"></div>
+    </section>
+
+    <!-- 3. DEBTS (UTANG) VIEW -->
+    <section id="view-debts" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Catatan Utang</h1>
+          <p class="section-sub">Daftar kewajiban pembayaran Anda kepada pihak lain</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddDebtModal()">
+          <i data-lucide="plus" style="width:16px;height:16px;"></i>
+          <span>Tambah Utang</span>
+        </button>
+      </div>
+      <div id="debts-list" class="grid-cards"></div>
+    </section>
+
+    <!-- 4. RECEIVABLES (PIUTANG) VIEW -->
+    <section id="view-receivables" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Manajemen Piutang</h1>
+          <p class="section-sub">Catat pinjaman orang lain, terima cicilan sebagian/setengah, tambah nominal, & edit</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddReceivableModal()">
+          <i data-lucide="plus" style="width:16px;height:16px;"></i>
+          <span>Tambah Piutang</span>
+        </button>
+      </div>
+
+      <!-- KPI Summary Piutang -->
+      <div class="grid-kpi-3">
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Piutang</span>
+            <span class="kpi-icon bg-slate-soft"><i data-lucide="file-text" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="rcv-kpi-total" class="kpi-value tabular-nums truncate">Rp 0</p>
+          <p id="rcv-kpi-count" class="kpi-meta">0 catatan piutang</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Sudah Diterima</span>
+            <span class="kpi-icon bg-emerald-soft"><i data-lucide="check-circle-2" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="rcv-kpi-paid" class="kpi-value text-emerald tabular-nums truncate">Rp 0</p>
+          <p id="rcv-kpi-pct" class="kpi-meta tabular-nums">0% tertagih</p>
+        </div>
+
+        <div class="card">
+          <div class="kpi-top">
+            <span class="kpi-label">Sisa Piutang Aktif</span>
+            <span class="kpi-icon bg-amber-soft"><i data-lucide="clock" style="width:15px;height:15px;"></i></span>
+          </div>
+          <p id="rcv-kpi-remaining" class="kpi-value text-amber tabular-nums truncate">Rp 0</p>
+          <p id="rcv-kpi-active-count" class="kpi-meta">0 belum lunas</p>
+        </div>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="filter-bar">
+        <button class="chip active" data-rcv-filter="all" onclick="setReceivableFilter('all')">Semua</button>
+        <button class="chip" data-rcv-filter="unpaid" onclick="setReceivableFilter('unpaid')">Belum Lunas & Dicicil</button>
+        <button class="chip" data-rcv-filter="paid" onclick="setReceivableFilter('paid')">Lunas</button>
+      </div>
+
+      <div id="receivables-list" class="grid-cards"></div>
+    </section>
+
+    <!-- 5. SAVINGS (TABUNGAN) VIEW -->
+    <section id="view-savings" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Target Tabungan</h1>
+          <p class="section-sub">Rencanakan dana darurat, liburan, atau impian finansial Anda</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddSavingModal()">
+          <i data-lucide="plus" style="width:16px;height:16px;"></i>
+          <span>Tambah Target</span>
+        </button>
+      </div>
+      <div id="savings-grid" class="grid-cards cols-3"></div>
+    </section>
+  </main>
+
+  <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
+  <nav class="dock-wrapper" aria-label="Navigasi Utama">
+    <div class="glass-dock">
+      <button class="dock-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <i data-lucide="layout-grid" style="width:18px;height:18px;"></i>
+        <span class="truncate">Home</span>
+      </button>
+      <button class="dock-btn" data-tab="wallets" onclick="switchTab('wallets')">
+        <i data-lucide="wallet" style="width:18px;height:18px;"></i>
+        <span class="truncate">Dompet</span>
+      </button>
+      <button class="dock-btn" data-tab="debts" onclick="switchTab('debts')">
+        <i data-lucide="arrow-up-right" style="width:18px;height:18px;"></i>
+        <span class="truncate">Utang</span>
+      </button>
+      <button class="dock-btn" data-tab="receivables" onclick="switchTab('receivables')">
+        <i data-lucide="arrow-down-left" style="width:18px;height:18px;"></i>
+        <span class="truncate">Piutang</span>
+      </button>
+      <button class="dock-btn" data-tab="savings" onclick="switchTab('savings')">
+        <i data-lucide="piggy-bank" style="width:18px;height:18px;"></i>
+        <span class="truncate">Tabung</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modal-overlay" class="modal-overlay" onclick="handleOverlayClick(event)">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'sakuku_finance_v2';
+    let cashflowChart = null;
+    let currentTab = 'dashboard';
+    let chartRange = 30;
+    let receivableFilter = 'all';
+    const expandedHistoryIds = new Set();
+
+    // Helper tanggal ISO hari ini / mundur N hari
+    function isoDateOffset(daysAgo = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().split('T')[0];
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num) || 0;
+      return 'Rp ' + n.toLocaleString('id-ID');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d)) return dateStr;
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Data Awal Contoh
+    function getDefaultData() {
+      return {
+        wallets: [
+          { id: 'w1', name: 'BCA Utama', type: 'Bank', balance: 4850000 },
+          { id: 'w2', name: 'Dompet Tunai', type: 'Tunai', balance: 650000 },
+          { id: 'w3', name: 'GoPay', type: 'E-Wallet', balance: 420000 }
+        ],
+        transactions: [
+          { id: 't1', type: 'income', title: 'Gaji Bulanan', amount: 6500000, walletId: 'w1', date: isoDateOffset(12), category: 'Gaji' },
+          { id: 't2', type: 'expense', title: 'Belanja Bulanan', amount: 950000, walletId: 'w1', date: isoDateOffset(9), category: 'Kebutuhan' },
+          { id: 't3', type: 'expense', title: 'Kopi & Makan Siang', amount: 120000, walletId: 'w3', date: isoDateOffset(6), category: 'Makan' },
+          { id: 't4', type: 'income', title: 'Project Freelance UI', amount: 1500000, walletId: 'w1', date: isoDateOffset(4), category: 'Freelance' },
+          { id: 't5', type: 'expense', title: 'Tagihan Listrik & Internet', amount: 580000, walletId: 'w1', date: isoDateOffset(2), category: 'Tagihan' },
+          { id: 't6', type: 'expense', title: 'Bensin & Parkir', amount: 85000, walletId: 'w2', date: isoDateOffset(1), category: 'Transportasi' }
+        ],
+        debts: [
+          { id: 'd1', name: 'Cicilan Laptop', amount: 1500000, dueDate: isoDateOffset(-14), note: 'Sisa 1x bulan depan', status: 'unpaid' }
+        ],
+        receivables: [
+          {
+            id: 'r1',
+            name: 'Budi Santoso',
+            totalAmount: 1000000,
+            paidAmount: 500000,
+            date: isoDateOffset(10),
+            dueDate: isoDateOffset(-5),
+            note: 'Pinjam modal usaha kecil',
+            history: [
+              { id: 'rh1', type: 'initial', amount: 1000000, date: isoDateOffset(10), note: 'Pinjaman awal' },
+              { id: 'rh2', type: 'payment', amount: 500000, date: isoDateOffset(3), note: 'Cicilan pertama (50%)' }
+            ]
+          },
+          {
+            id: 'r2',
+            name: 'Siti Aminah',
+            totalAmount: 350000,
+            paidAmount: 0,
+            date: isoDateOffset(4),
+            dueDate: isoDateOffset(-10),
+            note: 'Talangan tiket kereta',
+            history: [
+              { id: 'rh3', type: 'initial', amount: 350000, date: isoDateOffset(4), note: 'Pinjaman awal' }
+            ]
+          }
+        ],
+        savings: [
+          { id: 's1', name: 'Dana Darurat', target: 15000000, current: 6500000 },
+          { id: 's2', name: 'Liburan Akhir Tahun', target: 5000000, current: 2250000 }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        // Normalisasi struktur piutang lama jika ada
+        if (Array.isArray(parsed.receivables)) {
+          parsed.receivables = parsed.receivables.map(normalizeReceivable);
+        }
+        return parsed;
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function normalizeReceivable(r) {
+      const totalAmount = Number(r.totalAmount ?? r.amount ?? 0);
+      const paidAmount = Number(r.paidAmount ?? (r.status === 'paid' ? totalAmount : 0));
+      const history = Array.isArray(r.history) && r.history.length > 0
+        ? r.history
+        : [{ id: generateId('rh'), type: 'initial', amount: totalAmount, date: r.date || isoDateOffset(0), note: r.note || 'Piutang awal' }];
+      return {
+        id: r.id || generateId('r'),
+        name: r.name || 'Tanpa Nama',
+        totalAmount,
+        paidAmount: Math.min(paidAmount, totalAmount),
+        date: r.date || isoDateOffset(0),
+        dueDate: r.dueDate || '',
+        note: r.note || '',
+        history
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+      }
+    }
+
+    function resetDemoData() {
+      openModal('Reset Data?', `
+        <p style="font-size:13px;color:var(--text-muted);">
+          Semua perubahan Anda akan dikembalikan ke data contoh awal SakuKu. Lanjutkan?
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="button" class="btn btn-rose-soft" onclick="confirmResetData()">Ya, Reset Data</button>
+        </div>
+      `);
+    }
+
+    function confirmResetData() {
+      state = getDefaultData();
+      expandedHistoryIds.clear();
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Data berhasil direset ke contoh awal.', 'success');
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'default') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // Navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'dashboard' && cashflowChart) {
+        setTimeout(() => cashflowChart.resize(), 60);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Modal Helpers
+    function openModal(title, bodyHtml) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">${escapeHtml(title)}</h3>
+          <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup">
+            <i data-lucide="x" style="width:16px;height:16px;"></i>
+          </button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+      `;
+      overlay.classList.add('open');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target.id === 'modal-overlay') closeModal();
+    }
+
+    // =====================================================================
+    // RENDER SEMUA KOMPONEN
+    // =====================================================================
+    function renderAll() {
+      renderDashboard();
+      renderWallets();
+      renderDebts();
+      renderReceivables();
+      renderSavings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const totalBalance = state.wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+      const totalIncome = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExpense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalSavings = state.savings.reduce((s, g) => s + Number(g.current || 0), 0);
+      const targetSavings = state.savings.reduce((s, g) => s + Number(g.target || 0), 0);
+      const savingsPct = targetSavings > 0 ? Math.min(100, Math.round((totalSavings / targetSavings) * 100)) : 0;
+
+      const unpaidDebts = state.debts.filter(d => d.status !== 'paid');
+      const totalUnpaidDebt = unpaidDebts.reduce((s, d) => s + Number(d.amount || 0), 0);
+
+      const activeReceivables = state.receivables.filter(r => (r.totalAmount - r.paidAmount) > 0);
+      const totalRemainingRcv = activeReceivables.reduce((s, r) => s + (r.totalAmount - r.paidAmount), 0);
+
+      document.getElementById('kpi-balance').textContent = formatRupiah(totalBalance);
+      document.getElementById('kpi-wallet-count').textContent = `${state.wallets.length} dompet aktif`;
+      document.getElementById('kpi-income').textContent = formatRupiah(totalIncome);
+      document.getElementById('kpi-expense').textContent = formatRupiah(totalExpense);
+      document.getElementById('kpi-savings').textContent = formatRupiah(totalSavings);
+      document.getElementById('kpi-savings-count').textContent = `${state.savings.length} target aktif`;
+
+      document.getElementById('quick-debt').textContent = formatRupiah(totalUnpaidDebt);
+      document.getElementById('quick-debt-count').textContent = `${unpaidDebts.length} catatan aktif`;
+
+      document.getElementById('quick-receivable').textContent = formatRupiah(totalRemainingRcv);
+      document.getElementById('quick-receivable-count').textContent = `${activeReceivables.length} catatan aktif`;
+
+      document.getElementById('quick-savings-pct').textContent = `${savingsPct}%`;
+      document.getElementById('quick-savings-bar').style.width = `${savingsPct}%`;
+      document.getElementById('quick-savings-sub').textContent = `${formatRupiah(totalSavings)} dari ${formatRupiah(targetSavings)}`;
+
+      // Recent Transactions
+      const listEl = document.getElementById('recent-transactions-list');
+      const sorted = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">Belum ada transaksi tercatat.</div>`;
+      } else {
+        listEl.innerHTML = sorted.map(t => {
+          const isInc = t.type === 'income';
+          const wallet = state.wallets.find(w => w.id === t.walletId);
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon ${isInc ? 'bg-emerald-soft' : 'bg-rose-soft'}">
+                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" style="width:17px;height:17px;"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="tx-title truncate">${escapeHtml(t.title)}</div>
+                  <div class="tx-sub truncate">${formatDate(t.date)} • ${escapeHtml(wallet ? wallet.name : 'Umum')}</div>
+                </div>
+              </div>
+              <div class="tx-amount tabular-nums ${isInc ? 'text-emerald' : 'text-rose'}">
+                ${isInc ? '+' : '-'}${formatRupiah(t.amount)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderChart();
+    }
+
+    function setChartRange(range) {
+      chartRange = range;
+      document.querySelectorAll('.segmented-btn').forEach(btn => {
+        btn.classList.toggle('active', String(btn.dataset.range) === String(range));
+      });
+      renderChart();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('cashflowChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const cutoff = chartRange === 'all' ? null : isoDateOffset(Number(chartRange));
+      const filtered = state.transactions.filter(t => !cutoff || t.date >= cutoff);
+
+      const dateMap = {};
+      filtered.forEach(t => {
+        if (!dateMap[t.date]) dateMap[t.date] = { income: 0, expense: 0 };
+        if (t.type === 'income') dateMap[t.date].income += Number(t.amount || 0);
+        else dateMap[t.date].expense += Number(t.amount || 0);
+      });
+
+      const dates = Object.keys(dateMap).sort();
+      const labels = dates.length > 0 ? dates.map(d => {
+        const dt = new Date(d + 'T00:00:00');
+        return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      }) : ['Belum ada data'];
+      const incomes = dates.length > 0 ? dates.map(d => dateMap[d].income) : [0];
+      const expenses = dates.length > 0 ? dates.map(d => dateMap[d].expense) : [0];
+
+      if (cashflowChart) cashflowChart.destroy();
+      cashflowChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Pemasukan',
+              data: incomes,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.1)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            },
+            {
+              label: 'Pengeluaran',
+              data: expenses,
+              borderColor: '#e11d48',
+              backgroundColor: 'rgba(225, 29, 72, 0.08)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { family: 'Inter', size: 12 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${formatRupiah(c.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' } },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                color: '#64748b',
+                callback: (v) => v >= 1000000 ? (v / 1000000) + 'jt' : (v >= 1000 ? (v / 1000) + 'rb' : v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =====================================================================
+    // WALLETS
+    // =====================================================================
+    function renderWallets() {
+      const grid = document.getElementById('wallets-grid');
+      if (state.wallets.length === 0) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada dompet. Klik "Tambah Dompet" untuk memulai.</div>`;
+        return;
+      }
+      grid.innerHTML = state.wallets.map(w => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <span class="badge badge-slate">${escapeHtml(w.type)}</span>
+              <h3 style="font-size:16px;font-weight:700;margin-top:8px;">${escapeHtml(w.name)}</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="deleteWallet('${w.id}')" title="Hapus dompet">
+              <i data-lucide="trash-2" style="width:14px;height:14px;color:var(--rose);"></i>
+            </button>
+          </div>
+          <p class="kpi-value tabular-nums" style="margin-top:16px;">${formatRupiah(w.balance)}</p>
+        </div>
+      `).join('');
+    }
+
+    function openAddWalletModal() {
+      openModal('Tambah Dompet Baru', `
+        <form onsubmit="submitWallet(event)">
+          <div class="form-group">
+            <label class="form-label">Nama Dompet</label>
+            <input class="form-input" name="name" placeholder="Contoh: Mandiri, OVO, Kas" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Jenis</label>
+              <select class="form-select" name="type">
+                <option value="Bank">Bank</option>
+                <option value="E-Wallet">E-Wallet</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Saldo Awal (Rp)</label>
+              <input class="form-input" type="number" name="balance" min="0" value="0" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitWallet(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.wallets.push({
+        id: generateId('w'),
+        name: fd.get('name').trim(),
+        type: fd.get('type'),
+        balance: Number(fd.get('balance') || 0)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Dompet baru berhasil ditambahkan.', 'success');
+    }
+
+    function deleteWallet(id) {
+      state.wallets = state.wallets.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+      showToast('Dompet dihapus.');
+    }
+
+    // =====================================================================
+    // TRANSACTIONS
+    // =====================================================================
+    function openAddTransactionModal() {
+      const walletOptions = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${formatRupiah(w.balance)})</option>`).join('');
+      openModal('Catat Transaksi', `
+        <form onsubmit="submitTransaction(event)">
+          <div class="form-group">
+            <label class="form-label">Jenis Transaksi</label>
+            <select class="form-select" name="type">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Judul / Keterangan</label>
+            <input class="form-input" name="title" placeholder="Contoh: Makan Siang / Gaji" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input class="form-input" type="number" name="amount" min="1" placeholder="50000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dompet</label>
+            <select class="form-select" name="walletId">${walletOptions || '<option value="">Tanpa Dompet</option>'}</select>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitTransaction(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const type = fd.get('type');
+      const amount = Number(fd.get('amount') || 0);
+      const walletId = fd.get('walletId');
+      if (amount <= 0) return showToast('Nominal harus lebih dari 0.', 'error');
+
+      state.transactions.push({
+        id: generateId('t'),
+        type,
+        title: fd.get('title').trim(),
+        amount,
+        date: fd.get('date'),
+        walletId
+      });
+
+      const wallet = state.wallets.find(w => w.id === walletId);
+      if (wallet) {
+        wallet.balance += (type === 'income' ? amount : -amount);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Transaksi berhasil dicatat.', 'success');
+    }
+
+    // =====================================================================
+    // DEBTS (UTANG)
+    // =====================================================================
+    function renderDebts() {
+      const list = document.getElementById('debts-list');
+      if (state.debts.length === 0) {
+        list.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada catatan utang.</div>`;
+        return;
+      }
+      list.innerHTML = state.debts.map(d => {
+        const isPaid = d.status === 'paid';
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <h3 style="font-size:15px;font-weight:700;">${escapeHtml(d.name)}</h3>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(d.note || 'Tanpa catatan')}</p>
+              </div>
+              <span class="badge ${isPaid ? 'badge-emerald' : 'badge-rose'}">${isPaid ? 'Lunas' : 'Belum Lunas'}</span>
+            </div>
+            <p class="kpi-value tabular-nums ${isPaid ? 'text-muted' : 'text-rose'}" style="margin-top:14px;">${formatRupiah(d.amount)}</p>
+            <p class="kpi-meta">Jatuh tempo: ${formatDate(d.dueDate)}</p>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button class="btn btn-sm ${isPaid ? 'btn-secondary' : 'btn-emerald-soft'}" onclick="toggleDebtStatus('${d.id}')">
+                ${isPaid ? 'Tandai Belum Lunas' : 'Tandai Lunas'}
+              </button>
+              <button class="btn btn-sm btn-ghost" onclick="deleteDebt('${d.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddDebtModal() {
+      openModal('Tambah Utang', `
+        <form onsubmit="submitDebt(event)">
+          <div class="form-group">
+            <label class="form-label">Nama / Keterangan Utang</label>
+            <input class="form-input" name="name" placeholder="Contoh: Pinjam ke Andi" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nominal (Rp)</label>
+              <input class="form-input" type="number" name="amount" min="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jatuh Tempo</label>
+              <input class="form-input" type="date" name="dueDate" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan (opsional)</label>
+            <input class="form-input" name="note" placeholder="Catatan tambahan..." />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitDebt(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.debts.push({
+        id: generateId('d'),
+        name: fd.get('name').trim(),
+        amount: Number(fd.get('amount') || 0),
+        dueDate: fd.get('dueDate'),
+        note: fd.get('note').trim(),
+        status: 'unpaid'
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Catatan utang ditambahkan.', 'success');
+    }
+
+    function toggleDebtStatus(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d) return;
+      d.status = d.status === 'paid' ? 'unpaid' : 'paid';
+      saveState();
+      renderAll();
+      showToast(d.status === 'paid' ? 'Utang ditandai lunas.' : 'Utang dikembalikan ke belum lunas.');
+    }
+
+    function deleteDebt(id) {
+      state.debts = state.debts.filter(d => d.id !== id);
+      saveState();
+      renderAll();
+      showToast('Catatan utang dihapus.');
+    }
+
+    // =====================================================================
+    // RECEIVABLES (PIUTANG) - LENGKAP & FLEKSIBEL
+    // =====================================================================
+    function getReceivableStatus(r) {
+      const remaining = Math.max(0, r.totalAmount - r.paidAmount);
+      if (remaining === 0 && r.totalAmount > 0) return { key: 'paid', label: 'Lunas', badge: 'badge-emerald' };
+      if (r.paidAmount > 0) return { key: 'partial', label: 'Dicicil', badge: 'badge-amber' };
+      return { key: 'unpaid', label: 'Belum Lunas', badge: 'badge-rose' };
+    }
+
+    function setReceivableFilter(filter) {
+      receivableFilter = filter;
+      document.querySelectorAll('[data-rcv-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rcvFilter === filter);
+      });
+      renderReceivables();
+    }
+
+    function toggleReceivableHistory(id) {
+      if (expandedHistoryIds.has(id)) expandedHistoryIds.delete(id);
+      else expandedHistoryIds.add(id);
+      renderReceivables();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderReceivables() {
+      const totalAll = state.receivables.reduce((s, r) => s + r.totalAmount, 0);
+      const paidAll = state.receivables.reduce((s, r) => s + r.paidAmount, 0);
+      const remainingAll = Math.max(0, totalAll - paidAll);
+      const activeCount = state.receivables.filter(r => (r.totalAmount - r.paidAmount) > 0).length;
+      const pctAll = totalAll > 0 ? Math.round((paidAll / totalAll) * 100) : 0;
+
+      document.getElementById('rcv-kpi-total').textContent = formatRupiah(totalAll);
+      document.getElementById('rcv-kpi-count').textContent = `${state.receivables.length} catatan piutang`;
+      document.getElementById('rcv-kpi-paid').textContent = formatRupiah(paidAll);
+      document.getElementById('rcv-kpi-pct').textContent = `${pctAll}% tertagih`;
+      document.getElementById('rcv-kpi-remaining').textContent = formatRupiah(remainingAll);
+      document.getElementById('rcv-kpi-active-count').textContent = `${activeCount} belum lunas`;
+
+      const filtered = state.receivables.filter(r => {
+        const rem = Math.max(0, r.totalAmount - r.paidAmount);
+        if (receivableFilter === 'unpaid') return rem > 0;
+        if (receivableFilter === 'paid') return rem === 0;
+        return true;
+      });
+
+      const listEl = document.getElementById('receivables-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="card empty-state" style="grid-column:1/-1;">
+            <div class="empty-icon"><i data-lucide="inbox" style="width:22px;height:22px;"></i></div>
+            <div>Tidak ada data piutang pada filter ini.</div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const remaining = Math.max(0, r.totalAmount - r.paidAmount);
+        const pct = r.totalAmount > 0 ? Math.min(100, Math.round((r.paidAmount / r.totalAmount) * 100)) : 0;
+        const status = getReceivableStatus(r);
+        const isExpanded = expandedHistoryIds.has(r.id);
+        const historySorted = [...(r.history || [])].reverse();
+
+        const historyHtml = historySorted.length === 0
+          ? `<div style="font-size:12px;color:var(--text-muted);">Belum ada riwayat mutasi.</div>`
+          : historySorted.map(h => {
+              const isPay = h.type === 'payment';
+              const isTopup = h.type === 'topup';
+              const label = isPay ? 'Pembayaran' : (isTopup ? 'Tambah Nominal' : 'Piutang Awal');
+              const colorClass = isPay ? 'text-emerald' : (isTopup ? 'text-indigo' : 'text-muted');
+              const sign = isPay ? '-' : '+';
+              return `
+                <div class="history-item">
+                  <div class="min-w-0">
+                    <div style="font-weight:600;color:var(--text-main);">${label}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${formatDate(h.date)}${h.note ? ' • ' + escapeHtml(h.note) : ''}</div>
+                  </div>
+                  <div class="tabular-nums ${colorClass}" style="font-weight:700;white-space:nowrap;">${sign}${formatRupiah(h.amount)}</div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="card piutang-card">
+            <div class="piutang-header">
+              <div class="min-w-0">
+                <div class="piutang-name truncate">${escapeHtml(r.name)}</div>
+                <div class="piutang-note truncate">${escapeHtml(r.note || 'Tanpa catatan tambahan')}</div>
+              </div>
+              <span class="badge ${status.badge}">${status.label}</span>
+            </div>
+
+            <div class="piutang-stats">
+              <div class="min-w-0">
+                <div class="piutang-stat-label">Total</div>
+                <div class="piutang-stat-val tabular-nums truncate">${formatRupiah(r.totalAmount)}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="piutang-stat-label">Dibayar</div>
+                <div class="piutang-stat-val text-emerald tabular-nums truncate">${formatRupiah(r.paidAmount)}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="piutang-stat-label">Sisa</div>
+                <div class="piutang-stat-val ${remaining > 0 ? 'text-amber' : 'text-muted'} tabular-nums truncate">${formatRupiah(remaining)}</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:5px;">
+                <span>Progres pembayaran</span>
+                <span class="tabular-nums" style="font-weight:700;color:var(--emerald);">${pct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;background:${remaining === 0 ? '#059669' : '#10b981'};"></div>
+              </div>
+            </div>
+
+            <div class="piutang-meta-row">
+              <span><i data-lucide="calendar" style="width:12px;height:12px;vertical-align:-2px;margin-right:3px;"></i>Dibuat: ${formatDate(r.date)}</span>
+              <span>Jatuh tempo: <strong>${r.dueDate ? formatDate(r.dueDate) : '-'}</strong></span>
+            </div>
+
+            <div class="piutang-actions">
+              ${remaining > 0 ? `
+                <button class="btn btn-emerald btn-sm" onclick="openPayReceivableModal('${r.id}')">
+                  <i data-lucide="banknote" style="width:13px;height:13px;"></i> Bayar
+                </button>
+              ` : ''}
+              <button class="btn btn-indigo-soft btn-sm" onclick="openTopupReceivableModal('${r.id}')">
+                <i data-lucide="plus-circle" style="width:13px;height:13px;"></i> Tambah Nominal
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="openEditReceivableModal('${r.id}')">
+                <i data-lucide="pencil" style="width:13px;height:13px;"></i> Edit
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleReceivableHistory('${r.id}')">
+                <i data-lucide="history" style="width:13px;height:13px;"></i> Riwayat (${(r.history || []).length})
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="confirmDeleteReceivable('${r.id}')" title="Hapus piutang" style="margin-left:auto;">
+                <i data-lucide="trash-2" style="width:13px;height:13px;color:var(--rose);"></i>
+              </button>
+            </div>
+
+            <div class="piutang-history ${isExpanded ? 'open' : ''}">
+              ${historyHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 1. Tambah Piutang Baru
+    function openAddReceivableModal() {
+      const walletOptions = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${formatRupiah(w.balance)})</option>`).join('');
+      openModal('Tambah Piutang Baru', `
+        <form onsubmit="submitAddReceivable(event)">
+          <div class="form-group">
+            <label class="form-label">Nama Peminjam</label>
+            <input class="form-input" name="name" placeholder="Contoh: Budi Santoso" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nominal Awal (Rp)</label>
+              <input class="form-input tabular-nums" type="number" name="amount" min="1" placeholder="500000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Jatuh Tempo (opsional)</label>
+              <input class="form-input" type="date" name="dueDate" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dompet Sumber (opsional)</label>
+              <select class="form-select" name="walletId">
+                <option value="">Catat saja (tanpa potong saldo)</option>
+                ${walletOptions}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan (opsional)</label>
+            <input class="form-input" name="note" placeholder="Keperluan pinjaman..." />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Piutang</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitAddReceivable(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const amount = Number(fd.get('amount') || 0);
+      const date = fd.get('date') || isoDateOffset(0);
+      const dueDate = fd.get('dueDate') || '';
+      const walletId = fd.get('walletId');
+      const note = fd.get('note').trim();
+
+      if (!name || amount <= 0) {
+        return showToast('Nama dan nominal harus valid.', 'error');
+      }
+
+      const newItem = {
+        id: generateId('r'),
+        name,
+        totalAmount: amount,
+        paidAmount: 0,
+        date,
+        dueDate,
+        note,
+        history: [
+          { id: generateId('rh'), type: 'initial', amount, date, note: note || 'Piutang awal' }
+        ]
+      };
+      state.receivables.unshift(newItem);
+
+      if (walletId) {
+        const w = state.wallets.find(x => x.id === walletId);
+        if (w) {
+          w.balance -= amount;
+          state.transactions.push({
+            id: generateId('t'),
+            type: 'expense',
+            title: `Piutang ke ${name}`,
+            amount,
+            walletId,
+            date
+          });
+        }
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Piutang baru berhasil ditambahkan.', 'success');
+    }
+
+    // 2. Terima Pembayaran (Sebagian / Setengah / Lunas)
+    function openPayReceivableModal(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const remaining = Math.max(0, r.totalAmount - r.paidAmount);
+      const walletOptions = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('');
+
+      openModal(`Terima Pembayaran • ${r.name}`, `
+        <form onsubmit="submitPayReceivable(event, '${r.id}')">
+          <div class="info-box">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Sisa Piutang Saat Ini</span>
+            <span class="tabular-nums" style="font-size:17px;font-weight:800;color:var(--amber);">${formatRupiah(remaining)}</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nominal Pembayaran (Rp)</label>
+            <input id="pay-amount-input" class="form-input tabular-nums" type="number" name="amount" min="1" max="${remaining}" placeholder="Masukkan nominal dibayar" required />
+            <div class="quick-fill-row">
+              <button type="button" class="quick-pill" onclick="fillPayAmount(${Math.round(remaining * 0.25)})">25%</button>
+              <button type="button" class="quick-pill" onclick="fillPayAmount(${Math.round(remaining * 0.5)})">50% (Setengah)</button>
+              <button type="button" class="quick-pill" onclick="fillPayAmount(${remaining})">Lunas (100%)</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tanggal Bayar</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Masuk ke Dompet (opsional)</label>
+              <select class="form-select" name="walletId">
+                <option value="">Catat saja</option>
+                ${walletOptions}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Catatan (opsional)</label>
+            <input class="form-input" name="note" placeholder="Contoh: Transfer sebagian / cicilan" />
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-emerald">Simpan Pembayaran</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function fillPayAmount(val) {
+      const input = document.getElementById('pay-amount-input');
+      if (input) input.value = val;
+    }
+
+    function submitPayReceivable(e, id) {
+      e.preventDefault();
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const remaining = Math.max(0, r.totalAmount - r.paidAmount);
+      const fd = new FormData(e.target);
+      const amount = Number(fd.get('amount') || 0);
+      const date = fd.get('date') || isoDateOffset(0);
+      const walletId = fd.get('walletId');
+      const note = fd.get('note').trim();
+
+      if (amount <= 0 || amount > remaining) {
+        return showToast(`Nominal harus antara Rp 1 dan ${formatRupiah(remaining)}.`, 'error');
+      }
+
+      r.paidAmount += amount;
+      if (!Array.isArray(r.history)) r.history = [];
+      r.history.push({
+        id: generateId('rh'),
+        type: 'payment',
+        amount,
+        date,
+        note: note || (r.paidAmount >= r.totalAmount ? 'Pelunasan' : 'Cicilan pembayaran')
+      });
+
+      if (walletId) {
+        const w = state.wallets.find(x => x.id === walletId);
+        if (w) {
+          w.balance += amount;
+          state.transactions.push({
+            id: generateId('t'),
+            type: 'income',
+            title: `Bayar piutang dari ${r.name}`,
+            amount,
+            walletId,
+            date
+          });
+        }
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(
+        r.paidAmount >= r.totalAmount
+          ? `Piutang ${r.name} telah LUNAS!`
+          : `Pembayaran ${formatRupiah(amount)} berhasil dicatat.`,
+        'success'
+      );
+    }
+
+    // 3. Tambah Nominal (+ Pinjam Lagi / Top Up)
+    function openTopupReceivableModal(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const remaining = Math.max(0, r.totalAmount - r.paidAmount);
+
+      openModal(`Tambah Nominal • ${r.name}`, `
+        <form onsubmit="submitTopupReceivable(event, '${r.id}')">
+          <div class="info-box">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">Total Saat Ini</div>
+              <div class="tabular-nums" style="font-size:15px;font-weight:800;">${formatRupiah(r.totalAmount)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">Sisa Saat Ini</div>
+              <div class="tabular-nums" style="font-size:15px;font-weight:800;color:var(--amber);">${formatRupiah(remaining)}</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nominal Tambahan (Rp)</label>
+              <input class="form-input tabular-nums" type="number" name="amount" min="1" placeholder="100000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Catatan (opsional)</label>
+            <input class="form-input" name="note" placeholder="Contoh: Pinjam lagi untuk..." />
+          </div>
+
+          <p class="form-hint">Jika sebelumnya status "Lunas", status akan otomatis kembali aktif.</p>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">+ Tambah ke Piutang</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitTopupReceivable(e, id) {
+      e.preventDefault();
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const fd = new FormData(e.target);
+      const amount = Number(fd.get('amount') || 0);
+      const date = fd.get('date') || isoDateOffset(0);
+      const note = fd.get('note').trim();
+
+      if (amount <= 0) return showToast('Nominal tambahan harus lebih dari 0.', 'error');
+
+      r.totalAmount += amount;
+      if (!Array.isArray(r.history)) r.history = [];
+      r.history.push({
+        id: generateId('rh'),
+        type: 'topup',
+        amount,
+        date,
+        note: note || 'Penambahan nominal piutang'
+      });
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Nominal ${formatRupiah(amount)} ditambahkan ke piutang ${r.name}.`, 'success');
+    }
+
+    // 4. Edit Piutang
+    function openEditReceivableModal(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+
+      openModal(`Edit Piutang • ${r.name}`, `
+        <form onsubmit="submitEditReceivable(event, '${r.id}')">
+          <div class="form-group">
+            <label class="form-label">Nama Peminjam</label>
+            <input class="form-input" name="name" value="${escapeHtml(r.name)}" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Total Piutang (Rp)</label>
+              <input class="form-input tabular-nums" type="number" name="totalAmount" min="${r.paidAmount}" value="${r.totalAmount}" required />
+              <span class="form-hint">Min: ${formatRupiah(r.paidAmount)} (sudah dibayar)</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jatuh Tempo</label>
+              <input class="form-input" type="date" name="dueDate" value="${r.dueDate || ''}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan</label>
+            <input class="form-input" name="note" value="${escapeHtml(r.note || '')}" placeholder="Catatan tambahan..." />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitEditReceivable(e, id) {
+      e.preventDefault();
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      const fd = new FormData(e.target);
+      const name = fd.get('name').trim();
+      const newTotal = Number(fd.get('totalAmount') || 0);
+      const dueDate = fd.get('dueDate') || '';
+      const note = fd.get('note').trim();
+
+      if (newTotal < r.paidAmount) {
+        return showToast(`Total tidak boleh kurang dari yang sudah dibayar (${formatRupiah(r.paidAmount)}).`, 'error');
+      }
+
+      r.name = name || r.name;
+      r.totalAmount = newTotal;
+      r.dueDate = dueDate;
+      r.note = note;
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Data piutang berhasil diperbarui.', 'success');
+    }
+
+    // Hapus Piutang
+    function confirmDeleteReceivable(id) {
+      const r = state.receivables.find(x => x.id === id);
+      if (!r) return;
+      openModal('Hapus Catatan Piutang?', `
+        <p style="font-size:13px;color:var(--text-muted);">
+          Anda yakin ingin menghapus piutang atas nama <strong>${escapeHtml(r.name)}</strong> beserta seluruh riwayat pembayarannya?
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+          <button type="button" class="btn btn-rose-soft" onclick="deleteReceivable('${r.id}')">Hapus</button>
+        </div>
+      `);
+    }
+
+    function deleteReceivable(id) {
+      state.receivables = state.receivables.filter(x => x.id !== id);
+      expandedHistoryIds.delete(id);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Catatan piutang dihapus.');
+    }
+
+    // =====================================================================
+    // SAVINGS (TABUNGAN)
+    // =====================================================================
+    function renderSavings() {
+      const grid = document.getElementById('savings-grid');
+      if (state.savings.length === 0) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada target tabungan.</div>`;
+        return;
+      }
+      grid.innerHTML = state.savings.map(s => {
+        const pct = s.target > 0 ? Math.min(100, Math.round((s.current / s.target) * 100)) : 0;
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <h3 style="font-size:15px;font-weight:700;">${escapeHtml(s.name)}</h3>
+              <span class="badge badge-indigo tabular-nums">${pct}%</span>
+            </div>
+            <p class="kpi-value text-indigo tabular-nums" style="margin-top:12px;">${formatRupiah(s.current)}</p>
+            <p class="kpi-meta tabular-nums">Target: ${formatRupiah(s.target)}</p>
+            <div class="progress-track" style="margin-top:10px;">
+              <div class="progress-fill" style="width:${pct}%;background:var(--indigo);"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px;">
+              <button class="btn btn-indigo-soft btn-sm" onclick="openTopupSavingModal('${s.id}')">+ Setor Tabungan</button>
+              <button class="btn btn-ghost btn-sm" onclick="deleteSaving('${s.id}')">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddSavingModal() {
+      openModal('Tambah Target Tabungan', `
+        <form onsubmit="submitSaving(event)">
+          <div class="form-group">
+            <label class="form-label">Nama Target</label>
+            <input class="form-input" name="name" placeholder="Contoh: Beli Motor / Dana Darurat" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Target (Rp)</label>
+              <input class="form-input tabular-nums" type="number" name="target" min="1" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Saldo Awal (Rp)</label>
+              <input class="form-input tabular-nums" type="number" name="current" min="0" value="0" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Target</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitSaving(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.savings.push({
+        id: generateId('s'),
+        name: fd.get('name').trim(),
+        target: Number(fd.get('target') || 0),
+        current: Number(fd.get('current') || 0)
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Target tabungan ditambahkan.', 'success');
+    }
+
+    function openTopupSavingModal(id) {
+      const s = state.savings.find(x => x.id === id);
+      if (!s) return;
+      openModal(`Setor • ${s.name}`, `
+        <form onsubmit="submitTopupSaving(event, '${s.id}')">
+          <div class="form-group">
+            <label class="form-label">Nominal Setoran (Rp)</label>
+            <input class="form-input tabular-nums" type="number" name="amount" min="1" required />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-primary">Setor Sekarang</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitTopupSaving(e, id) {
+      e.preventDefault();
+      const s = state.savings.find(x => x.id === id);
+      if (!s) return;
+      const amount = Number(new FormData(e.target).get('amount') || 0);
+      if (amount <= 0) return;
+      s.current += amount;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Berhasil setor ${formatRupiah(amount)} ke ${s.name}.`, 'success');
+    }
+
+    function deleteSaving(id) {
+      state.savings = state.savings.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+      showToast('Target tabungan dihapus.');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
