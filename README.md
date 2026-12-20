@@ -38,7 +38,7 @@ capacitor.config.ts     Konfigurasi Capacitor (appId, splash, status bar)
 4. Unduh `SakuKu-debug.apk` dari release terbaru.
 5. Buka file APK di HP → izinkan **Install unknown apps** untuk browser/file manager → install.
 
-Update akan menimpa versi lama, dan data tetap aman selama app tidak di-uninstall.
+Update akan menimpa versi lama, dan data tetap aman selama app tidak di-uninstall. Semua build debug ditandatangani dengan `android/app/debug.keystore` yang sama agar update antar-build tidak ditolak sistem.
 
 ## Menjalankan secara lokal (untuk pengembangan tampilan)
 
