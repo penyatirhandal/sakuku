@@ -17,9 +17,13 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
     },
+    SystemBars: {
+      insetsHandling: 'native',
+      initialViewportFitValueHint: 'cover',
+      style: 'LIGHT',
+    },
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#f8fafc',
+      style: 'LIGHT',
       overlaysWebView: false,
     },
   },

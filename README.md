@@ -9,7 +9,8 @@ Repo: [github.com/penyatirhandal/sakuku](https://github.com/penyatirhandal/sakuk
 - **Dashboard** — ringkasan saldo, pemasukan, pengeluaran, tabungan, grafik arus kas, dan transaksi terbaru.
 - **Dompet, Utang, Piutang, Target Tabungan** — pencatatan lengkap dengan cicilan/riwayat piutang.
 - **Pengaturan** (tab **Atur**):
-  - **Tema Tampilan** — mode terang (putih) & gelap, tersimpan otomatis dan status bar Android mengikuti.
+  - **Tema Tampilan** — mode terang (putih) & gelap, tersimpan otomatis dan ikon status bar Android mengikuti.
+  - **Bar Status HP** — tampilkan atau sembunyikan bar status (jam, baterai, sinyal) bila mengganggu; preferensi tersimpan otomatis.
   - **Laporan PDF** — ekspor laporan keuangan minimalis (ringkasan, dompet, transaksi, utang, piutang, tabungan) dengan pilihan periode: Semua, 30 Hari, atau Bulan Ini.
   - **Backup & Pulihkan** — cadangkan seluruh data ke file JSON dan pulihkan kembali (dengan konfirmasi).
   - **Tentang & Data** — info penyimpanan dan reset ke data contoh.

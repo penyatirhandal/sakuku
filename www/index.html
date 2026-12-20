@@ -219,6 +219,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      padding-top: env(safe-area-inset-top, 0px);
       background: var(--header-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -906,8 +907,9 @@
       background: var(--bg-card);
       width: 100%;
       max-width: 480px;
-      max-height: 90vh;
+      max-height: min(90vh, calc(100vh - env(safe-area-inset-top, 0px) - 12px));
       overflow-y: auto;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       border-radius: 24px 24px 0 0;
       box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
       animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1049,7 +1051,7 @@
     /* Toast Notification */
     .toast-container {
       position: fixed;
-      top: 76px;
+      top: calc(76px + env(safe-area-inset-top, 0px));
       right: 16px;
       z-index: 60;
       display: flex;
@@ -1271,6 +1273,67 @@
     .settings-range .segmented-btn {
       flex: 1;
       padding: 7px 10px;
+    }
+
+    .settings-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+    }
+
+    .settings-toggle-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .settings-toggle-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: var(--radius-full);
+      background: var(--border-hover);
+      flex-shrink: 0;
+      transition: background-color var(--transition), box-shadow var(--transition);
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      transition: transform var(--transition);
+    }
+
+    .switch[aria-checked="true"] {
+      background: var(--emerald);
+    }
+
+    .switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    .switch:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
     }
 
     .btn[disabled] {
@@ -1557,6 +1620,24 @@
           </div>
         </div>
 
+        <!-- Bar Status HP -->
+        <div class="card settings-card">
+          <div class="settings-card-head">
+            <span class="settings-icon"><i data-lucide="smartphone" style="width:18px;height:18px;"></i></span>
+            <div>
+              <h3 class="settings-card-title">Bar Status HP</h3>
+              <p class="settings-card-desc">Atur tampilan ikon jam, baterai, dan sinyal di bagian atas layar.</p>
+            </div>
+          </div>
+          <div class="settings-toggle-row">
+            <div class="min-w-0">
+              <div class="settings-toggle-title" id="hide-statusbar-label">Sembunyikan bar status</div>
+              <div class="settings-toggle-desc">Layar lebih lega tanpa bar baterai dan sinyal.</div>
+            </div>
+            <button type="button" class="switch" id="toggle-hide-statusbar" role="switch" aria-checked="false" aria-labelledby="hide-statusbar-label" onclick="toggleHideStatusBar()"></button>
+          </div>
+        </div>
+
         <!-- Laporan PDF -->
         <div class="card settings-card">
           <div class="settings-card-head">
@@ -1670,6 +1751,7 @@
   <script>
     const STORAGE_KEY = 'sakuku_finance_v2';
     const THEME_KEY = 'sakuku_theme';
+    const HIDE_STATUSBAR_KEY = 'sakuku_hide_statusbar';
     const LAST_BACKUP_KEY = 'sakuku_last_backup';
     let cashflowChart = null;
     let currentTab = 'dashboard';
@@ -1677,6 +1759,7 @@
     let receivableFilter = 'all';
     let reportRange = 'all';
     let activeTheme = 'light';
+    let hideStatusBar = false;
     let pendingImport = null;
     const expandedHistoryIds = new Set();
 
@@ -2944,12 +3027,7 @@
       }
 
       // Status bar Android mengikuti tema
-      try {
-        const cap = window.Capacitor;
-        if (cap && cap.Plugins && cap.Plugins.StatusBar) {
-          cap.Plugins.StatusBar.setStyle({ style: activeTheme === 'dark' ? 'LIGHT' : 'DARK' }).catch(() => {});
-        }
-      } catch (e) {}
+      applySystemBarsStyle();
 
       document.querySelectorAll('[data-theme-option]').forEach(btn => {
         const isActive = btn.dataset.themeOption === activeTheme;
@@ -2968,6 +3046,98 @@
     }
 
     // =====================================================================
+    // BAR STATUS ANDROID (GAYA IKON & SEMBUNYIKAN)
+    // =====================================================================
+    function getCapacitorPlugin(name) {
+      try {
+        const cap = window.Capacitor;
+        return cap && cap.Plugins ? cap.Plugins[name] : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applySystemBarsStyle() {
+      // DARK = ikon terang untuk latar gelap, LIGHT = ikon gelap untuk latar terang
+      const style = activeTheme === 'dark' ? 'DARK' : 'LIGHT';
+      const background = activeTheme === 'dark' ? '#0b1120' : '#f8fafc';
+
+      const syncWindowBackground = () => {
+        try {
+          const systemChrome = getCapacitorPlugin('SystemChrome');
+          if (systemChrome && typeof systemChrome.setBackgroundColor === 'function') {
+            const res = systemChrome.setBackgroundColor({ color: background });
+            if (res && res.catch) res.catch(() => {});
+          }
+        } catch (e) {}
+      };
+
+      try {
+        const systemBars = getCapacitorPlugin('SystemBars');
+        if (systemBars && typeof systemBars.setStyle === 'function') {
+          const res = systemBars.setStyle({ style });
+          syncWindowBackground();
+          if (res && res.then) res.then(syncWindowBackground, () => {});
+          return;
+        }
+        const statusBar = getCapacitorPlugin('StatusBar');
+        if (statusBar && typeof statusBar.setStyle === 'function') {
+          const res = statusBar.setStyle({ style });
+          syncWindowBackground();
+          if (res && res.then) res.then(syncWindowBackground, () => {});
+          return;
+        }
+        syncWindowBackground();
+      } catch (e) {
+        syncWindowBackground();
+      }
+    }
+
+    function applyStatusBarVisibility(hidden) {
+      try {
+        const systemBars = getCapacitorPlugin('SystemBars');
+        if (systemBars && typeof systemBars.hide === 'function' && typeof systemBars.show === 'function') {
+          const res = hidden
+            ? systemBars.hide({ bar: 'StatusBar' })
+            : systemBars.show({ bar: 'StatusBar' });
+          if (res && res.catch) res.catch(() => {});
+          return;
+        }
+        const statusBar = getCapacitorPlugin('StatusBar');
+        if (statusBar && typeof statusBar.hide === 'function' && typeof statusBar.show === 'function') {
+          const res = hidden ? statusBar.hide() : statusBar.show();
+          if (res && res.catch) res.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function getSavedHideStatusBar() {
+      try {
+        return localStorage.getItem(HIDE_STATUSBAR_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateStatusBarToggleUI() {
+      const toggle = document.getElementById('toggle-hide-statusbar');
+      if (toggle) toggle.setAttribute('aria-checked', hideStatusBar ? 'true' : 'false');
+    }
+
+    function toggleHideStatusBar() {
+      hideStatusBar = !hideStatusBar;
+      try {
+        localStorage.setItem(HIDE_STATUSBAR_KEY, hideStatusBar ? '1' : '0');
+      } catch (e) {}
+      applyStatusBarVisibility(hideStatusBar);
+      updateStatusBarToggleUI();
+      showToast(
+        hideStatusBar ? 'Bar status HP disembunyikan.' : 'Bar status HP ditampilkan kembali.',
+        'success'
+      );
+    }
+
+    // =====================================================================
     // PENGATURAN: INFO & PERIODE LAPORAN
     // =====================================================================
     function formatDateTime(iso) {
@@ -2978,6 +3148,7 @@
     }
 
     function updateSettingsUI() {
+      updateStatusBarToggleUI();
       const lastEl = document.getElementById('last-backup-info');
       if (lastEl) {
         let last = null;
@@ -3597,7 +3768,9 @@
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       activeTheme = getSavedTheme();
+      hideStatusBar = getSavedHideStatusBar();
       applyTheme(activeTheme, false);
+      applyStatusBarVisibility(hideStatusBar);
       setReportRange('all');
       renderAll();
       updateSettingsUI();
