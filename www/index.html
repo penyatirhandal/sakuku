@@ -162,6 +162,11 @@
     body {
       min-height: 100vh;
       padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
     }
 
     button, input, select, textarea {
@@ -293,6 +298,15 @@
       font-size: 12px;
       min-height: 32px;
       border-radius: 8px;
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .btn-primary {
@@ -749,6 +763,18 @@
       animation: fadeIn 0.2s ease-out;
     }
 
+    .wallet-history {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
     .history-item {
       display: flex;
       align-items: flex-start;
@@ -856,7 +882,11 @@
       font-size: 10px;
       font-weight: 600;
       color: var(--text-muted);
-      transition: all var(--transition);
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     @media (min-width: 600px) {
@@ -873,10 +903,29 @@
       background: var(--dock-hover-bg);
     }
 
+    .dock-btn, .dock-btn:active, .dock-btn:focus {
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      box-shadow: none;
+    }
+
     .dock-btn.active {
-      background: var(--solid);
-      color: var(--solid-text);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+
+    .dock-btn:focus,
+    .dock-btn:focus-visible,
+    .dock-btn:active {
+      outline: none;
+      box-shadow: none;
+    }
+
+    .dock-btn.active,
+    .dock-btn.active:focus,
+    .dock-btn.active:active {
+      background: var(--dock-hover-bg);
+      color: var(--text-main);
+      box-shadow: none;
     }
 
     /* Modal (Bottom Sheet on Mobile, Centered on Desktop) */
@@ -1363,9 +1412,8 @@
       </div>
 
       <div class="header-actions">
-        <button class="btn btn-primary btn-sm" onclick="openAddTransactionModal()">
-          <i data-lucide="plus" style="width:15px;height:15px;"></i>
-          <span>Transaksi</span>
+        <button class="btn btn-primary btn-icon" onclick="openAddTransactionModal()" aria-label="Tambah transaksi" title="Tambah transaksi">
+          <i data-lucide="plus" style="width:20px;height:20px;"></i>
         </button>
       </div>
     </div>
@@ -1762,6 +1810,7 @@
     let hideStatusBar = false;
     let pendingImport = null;
     const expandedHistoryIds = new Set();
+    const expandedDebtHistoryIds = new Set();
 
     // Helper tanggal ISO hari ini / mundur N hari
     function isoDateOffset(daysAgo = 0) {
@@ -1799,14 +1848,15 @@
     function getDefaultData() {
       return {
         wallets: [
-          { id: 'w1', name: 'BCA Utama', type: 'Bank', balance: 4850000 },
-          { id: 'w2', name: 'Dompet Tunai', type: 'Tunai', balance: 650000 },
-          { id: 'w3', name: 'GoPay', type: 'E-Wallet', balance: 420000 }
+          { id: 'w1', name: 'BCA Utama', type: 'Bank', balance: 4850000, history: [{ id: 'wh1', type: 'initial', amount: 4850000, date: isoDateOffset(30), note: 'Saldo awal' }] },
+          { id: 'w2', name: 'Dompet Tunai', type: 'Tunai', balance: 650000, history: [{ id: 'wh2', type: 'initial', amount: 650000, date: isoDateOffset(30), note: 'Saldo awal' }] },
+          { id: 'w3', name: 'Bank Jago', type: 'Bank', balance: 1250000, history: [{ id: 'wh3', type: 'initial', amount: 1250000, date: isoDateOffset(20), note: 'Saldo awal' }] },
+          { id: 'w4', name: 'GoPay', type: 'E-Wallet', balance: 420000, history: [{ id: 'wh4', type: 'initial', amount: 420000, date: isoDateOffset(15), note: 'Saldo awal' }] }
         ],
         transactions: [
           { id: 't1', type: 'income', title: 'Gaji Bulanan', amount: 6500000, walletId: 'w1', date: isoDateOffset(12), category: 'Gaji' },
           { id: 't2', type: 'expense', title: 'Belanja Bulanan', amount: 950000, walletId: 'w1', date: isoDateOffset(9), category: 'Kebutuhan' },
-          { id: 't3', type: 'expense', title: 'Kopi & Makan Siang', amount: 120000, walletId: 'w3', date: isoDateOffset(6), category: 'Makan' },
+          { id: 't3', type: 'expense', title: 'Kopi & Makan Siang', amount: 120000, walletId: 'w4', date: isoDateOffset(6), category: 'Makan' },
           { id: 't4', type: 'income', title: 'Project Freelance UI', amount: 1500000, walletId: 'w1', date: isoDateOffset(4), category: 'Freelance' },
           { id: 't5', type: 'expense', title: 'Tagihan Listrik & Internet', amount: 580000, walletId: 'w1', date: isoDateOffset(2), category: 'Tagihan' },
           { id: 't6', type: 'expense', title: 'Bensin & Parkir', amount: 85000, walletId: 'w2', date: isoDateOffset(1), category: 'Transportasi' }
@@ -1855,14 +1905,69 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultData();
         const parsed = JSON.parse(raw);
-        // Normalisasi struktur piutang lama jika ada
+        if (Array.isArray(parsed.wallets)) {
+          parsed.wallets = parsed.wallets.map(normalizeWallet);
+        }
         if (Array.isArray(parsed.receivables)) {
           parsed.receivables = parsed.receivables.map(normalizeReceivable);
+        }
+        if (Array.isArray(parsed.debts)) {
+          parsed.debts = parsed.debts.map(normalizeDebt);
         }
         return parsed;
       } catch (e) {
         return getDefaultData();
       }
+    }
+
+    function normalizeWallet(w) {
+      const balance = Number(w.balance) || 0;
+      const history = Array.isArray(w.history) ? w.history.map(h => ({
+        id: h.id || generateId('wh'),
+        type: h.type || 'adjust',
+        amount: Number(h.amount) || 0,
+        date: h.date || isoDateOffset(0),
+        note: h.note || '',
+        balanceAfter: (typeof h.balanceAfter === 'number') ? h.balanceAfter : undefined
+      })) : [];
+      if (history.length === 0) {
+        history.push({ id: generateId('wh'), type: 'initial', amount: balance, date: isoDateOffset(0), note: 'Saldo awal', balanceAfter: balance });
+      }
+      return {
+        id: w.id || generateId('w'),
+        name: String(w.name || 'Dompet'),
+        type: String(w.type || 'Tunai'),
+        balance,
+        history
+      };
+    }
+
+    function normalizeDebt(d) {
+      const amount = Number(d.amount) || 0;
+      const isPaid = d.status === 'paid';
+      const paidAmount = Math.min(amount, Math.max(0, Number(d.paidAmount ?? (isPaid ? amount : 0)) || 0));
+      const rawHistory = Array.isArray(d.history) ? d.history.map(h => ({
+        id: h.id || generateId('dh'),
+        type: h.type || 'payment',
+        amount: Number(h.amount) || 0,
+        date: h.date || isoDateOffset(0),
+        note: h.note || ''
+      })) : [];
+      const history = rawHistory.length > 0
+        ? rawHistory
+        : [{ id: generateId('dh'), type: 'initial', amount, date: d.dueDate || isoDateOffset(0), note: d.note || 'Utang awal' }];
+      return {
+        id: d.id || generateId('d'),
+        name: String(d.name || 'Tanpa Nama'),
+        amount,
+        paidAmount,
+        dueDate: d.dueDate || '',
+        note: d.note || '',
+        status: paidAmount >= amount && amount > 0 ? 'paid' : 'unpaid',
+        paidAt: d.paidAt || (isPaid ? (d.dueDate || isoDateOffset(0)) : ''),
+        paidFromWalletId: d.paidFromWalletId || '',
+        history
+      };
     }
 
     function normalizeReceivable(r) {
@@ -1906,6 +2011,7 @@
     function confirmResetData() {
       state = getDefaultData();
       expandedHistoryIds.clear();
+      expandedDebtHistoryIds.clear();
       saveState();
       closeModal();
       renderAll();
@@ -2150,26 +2256,86 @@
     // =====================================================================
     // WALLETS
     // =====================================================================
+    function pushWalletHistory(wallet, entry) {
+      if (!wallet) return;
+      if (!Array.isArray(wallet.history)) wallet.history = [];
+      wallet.history.push({
+        id: generateId('wh'),
+        type: entry.type || 'adjust',
+        amount: Number(entry.amount) || 0,
+        date: entry.date || isoDateOffset(0),
+        note: entry.note || '',
+        balanceAfter: Number(wallet.balance) || 0
+      });
+    }
+
+    function walletHistoryLabel(h) {
+      if (h.type === 'initial') return 'Saldo awal';
+      if (h.type === 'income') return 'Pemasukan';
+      if (h.type === 'expense') return 'Pengeluaran';
+      if (h.type === 'adjust_plus') return 'Tambah saldo';
+      if (h.type === 'adjust_minus') return 'Kurangi saldo';
+      return 'Perubahan saldo';
+    }
+
     function renderWallets() {
       const grid = document.getElementById('wallets-grid');
       if (state.wallets.length === 0) {
         grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">Belum ada dompet. Klik "Tambah Dompet" untuk memulai.</div>`;
         return;
       }
-      grid.innerHTML = state.wallets.map(w => `
+      grid.innerHTML = state.wallets.map(w => {
+        const history = Array.isArray(w.history) ? [...w.history].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')) || String(b.id||'').localeCompare(String(a.id||''))) : [];
+        const historyHtml = history.length === 0
+          ? `<div style="font-size:12px;color:var(--text-muted);">Belum ada riwayat.</div>`
+          : history.map(h => {
+              const isPlus = h.type === 'income' || h.type === 'adjust_plus' || h.type === 'initial';
+              const sign = isPlus ? '+' : '-';
+              const color = isPlus ? 'text-emerald' : 'text-rose';
+              return `
+                <div class="history-item">
+                  <div class="min-w-0">
+                    <div style="font-weight:600;color:var(--text-main);">${walletHistoryLabel(h)}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${formatDate(h.date)}${h.note ? ' • ' + escapeHtml(h.note) : ''}</div>
+                  </div>
+                  <div class="tabular-nums ${color}" style="font-weight:700;white-space:nowrap;">${sign}${formatRupiah(h.amount)}</div>
+                </div>
+              `;
+            }).join('');
+        return `
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
+            <div class="min-w-0">
               <span class="badge badge-slate">${escapeHtml(w.type)}</span>
-              <h3 style="font-size:16px;font-weight:700;margin-top:8px;">${escapeHtml(w.name)}</h3>
+              <h3 style="font-size:16px;font-weight:700;margin-top:8px;" class="truncate">${escapeHtml(w.name)}</h3>
             </div>
-            <button class="btn btn-ghost btn-sm" onclick="deleteWallet('${w.id}')" title="Hapus dompet">
+            <button class="btn btn-ghost btn-sm" onclick="deleteWallet('${w.id}')" title="Hapus dompet" aria-label="Hapus dompet">
               <i data-lucide="trash-2" style="width:14px;height:14px;color:var(--rose);"></i>
             </button>
           </div>
           <p class="kpi-value tabular-nums" style="margin-top:16px;">${formatRupiah(w.balance)}</p>
+          <p class="kpi-meta">Saldo saat ini</p>
+
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <button class="btn btn-emerald-soft btn-sm" style="flex:1;" onclick="openWalletAdjustModal('${w.id}','add')">
+              <i data-lucide="plus" style="width:13px;height:13px;"></i> Tambah
+            </button>
+            <button class="btn btn-rose-soft btn-sm" style="flex:1;" onclick="openWalletAdjustModal('${w.id}','subtract')">
+              <i data-lucide="minus" style="width:13px;height:13px;"></i> Kurangi
+            </button>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-color);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:700;color:var(--text-main);">Riwayat saldo</span>
+              <span style="font-size:11px;color:var(--text-muted);">${(w.history||[]).length} aksi</span>
+            </div>
+            <div class="wallet-history">
+              ${historyHtml}
+            </div>
+          </div>
         </div>
-      `).join('');
+      `}).join('');
     }
 
     function openAddWalletModal() {
@@ -2177,7 +2343,7 @@
         <form onsubmit="submitWallet(event)">
           <div class="form-group">
             <label class="form-label">Nama Dompet</label>
-            <input class="form-input" name="name" placeholder="Contoh: Mandiri, OVO, Kas" required />
+            <input class="form-input" name="name" placeholder="Contoh: Bank Jago, Mandiri, OVO, Kas" required />
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -2204,11 +2370,14 @@
     function submitWallet(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const balance = Math.max(0, Number(fd.get('balance') || 0));
+      const date = isoDateOffset(0);
       state.wallets.push({
         id: generateId('w'),
         name: fd.get('name').trim(),
         type: fd.get('type'),
-        balance: Number(fd.get('balance') || 0)
+        balance,
+        history: [{ id: generateId('wh'), type: 'initial', amount: balance, date, note: 'Saldo awal', balanceAfter: balance }]
       });
       saveState();
       closeModal();
@@ -2216,8 +2385,75 @@
       showToast('Dompet baru berhasil ditambahkan.', 'success');
     }
 
+    function openWalletAdjustModal(walletId, mode) {
+      const w = state.wallets.find(x => x.id === walletId);
+      if (!w) return;
+      const isAdd = mode === 'add';
+      openModal(`${isAdd ? 'Tambah' : 'Kurangi'} Saldo • ${w.name}`, `
+        <form onsubmit="submitWalletAdjust(event, '${w.id}', '${isAdd ? 'add' : 'subtract'}')">
+          <div class="info-box">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Saldo Saat Ini</span>
+            <span class="tabular-nums" style="font-size:17px;font-weight:800;color:var(--text-main);">${formatRupiah(w.balance)}</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nominal (Rp)</label>
+            <input class="form-input tabular-nums" type="number" name="amount" min="1" ${!isAdd ? `max="${w.balance}"` : ''} placeholder="Contoh: 50000" required />
+            ${!isAdd ? `<span class="form-hint">Maksimal ${formatRupiah(w.balance)} (tidak boleh melebihi saldo).</span>` : ''}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tanggal</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Catatan (opsional)</label>
+              <input class="form-input" name="note" placeholder="${isAdd ? 'Contoh: top up / transfer masuk' : 'Contoh: koreksi / tarik tunai'}" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn ${isAdd ? 'btn-emerald' : 'btn-rose-soft'}">${isAdd ? 'Tambah Saldo' : 'Kurangi Saldo'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitWalletAdjust(e, walletId, mode) {
+      e.preventDefault();
+      const w = state.wallets.find(x => x.id === walletId);
+      if (!w) return;
+      const fd = new FormData(e.target);
+      const amount = Number(fd.get('amount') || 0);
+      const date = fd.get('date') || isoDateOffset(0);
+      const note = (fd.get('note') || '').trim();
+      if (amount <= 0) return showToast('Nominal harus lebih dari 0.', 'error');
+
+      if (mode === 'subtract') {
+        if (amount > w.balance) return showToast('Nominal melebihi saldo dompet.', 'error');
+        w.balance -= amount;
+        if (!Array.isArray(w.history)) w.history = [];
+        w.history.push({ id: generateId('wh'), type: 'adjust_minus', amount, date, note: note || 'Pengurangan saldo', balanceAfter: w.balance });
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Saldo ${w.name} berkurang ${formatRupiah(amount)}.`, 'success');
+        return;
+      }
+
+      w.balance += amount;
+      if (!Array.isArray(w.history)) w.history = [];
+      w.history.push({ id: generateId('wh'), type: 'adjust_plus', amount, date, note: note || 'Penambahan saldo', balanceAfter: w.balance });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Saldo ${w.name} bertambah ${formatRupiah(amount)}.`, 'success');
+    }
+
     function deleteWallet(id) {
       state.wallets = state.wallets.filter(w => w.id !== id);
+      // Lepaskan referensi transaksi agar data tetap konsisten
+      state.transactions = state.transactions.map(t => t.walletId === id ? { ...t, walletId: '' } : t);
+      state.debts = state.debts.map(d => d.paidFromWalletId === id ? { ...d, paidFromWalletId: '' } : d);
       saveState();
       renderAll();
       showToast('Dompet dihapus.');
@@ -2226,13 +2462,22 @@
     // =====================================================================
     // TRANSACTIONS
     // =====================================================================
+    function syncTransactionWalletHint() {
+      const typeEl = document.getElementById('tx-type-select');
+      const hint = document.getElementById('tx-wallet-hint');
+      if (!typeEl || !hint) return;
+      hint.textContent = typeEl.value === 'expense'
+        ? 'Pengeluaran wajib memilih dompet dan tidak boleh melebihi saldo.'
+        : 'Pilih dompet penerima pemasukan (opsional).';
+    }
+
     function openAddTransactionModal() {
       const walletOptions = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${formatRupiah(w.balance)})</option>`).join('');
       openModal('Catat Transaksi', `
         <form onsubmit="submitTransaction(event)">
           <div class="form-group">
             <label class="form-label">Jenis Transaksi</label>
-            <select class="form-select" name="type">
+            <select class="form-select" name="type" id="tx-type-select" onchange="syncTransactionWalletHint()">
               <option value="expense">Pengeluaran</option>
               <option value="income">Pemasukan</option>
             </select>
@@ -2251,9 +2496,13 @@
               <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
             </div>
           </div>
-          <div class="form-group">
+              <div class="form-group">
             <label class="form-label">Dompet</label>
-            <select class="form-select" name="walletId">${walletOptions || '<option value="">Tanpa Dompet</option>'}</select>
+            <select class="form-select" name="walletId" id="tx-wallet-select">
+              <option value="">Tanpa dompet</option>
+              ${walletOptions}
+            </select>
+            <span class="form-hint" id="tx-wallet-hint">Pengeluaran wajib memilih dompet dan tidak boleh melebihi saldo.</span>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
@@ -2261,6 +2510,7 @@
           </div>
         </form>
       `);
+      syncTransactionWalletHint();
     }
 
     function submitTransaction(e) {
@@ -2269,21 +2519,39 @@
       const type = fd.get('type');
       const amount = Number(fd.get('amount') || 0);
       const walletId = fd.get('walletId');
+      const title = (fd.get('title') || '').trim();
+      const date = fd.get('date') || isoDateOffset(0);
       if (amount <= 0) return showToast('Nominal harus lebih dari 0.', 'error');
+
+      const wallet = state.wallets.find(w => w.id === walletId);
+      if (type === 'expense') {
+        if (!wallet) return showToast('Pilih dompet sumber untuk pengeluaran.', 'error');
+        if (amount > Number(wallet.balance || 0)) {
+          return showToast(`Saldo ${wallet.name} tidak cukup. Sisa saldo ${formatRupiah(wallet.balance)}.`, 'error');
+        }
+      }
 
       state.transactions.push({
         id: generateId('t'),
         type,
-        title: fd.get('title').trim(),
+        title,
         amount,
-        date: fd.get('date'),
+        date,
         walletId
       });
 
-      const wallet = state.wallets.find(w => w.id === walletId);
       if (wallet) {
-        wallet.balance += (type === 'income' ? amount : -amount);
+        if (type === 'income') {
+          wallet.balance = Number(wallet.balance || 0) + amount;
+          if (!Array.isArray(wallet.history)) wallet.history = [];
+          wallet.history.push({ id: generateId('wh'), type: 'income', amount, date, note: title || 'Pemasukan', balanceAfter: wallet.balance });
+        } else {
+          wallet.balance = Number(wallet.balance || 0) - amount;
+          if (!Array.isArray(wallet.history)) wallet.history = [];
+          wallet.history.push({ id: generateId('wh'), type: 'expense', amount, date, note: title || 'Pengeluaran', balanceAfter: wallet.balance });
+        }
       }
+
       saveState();
       closeModal();
       renderAll();
@@ -2293,6 +2561,21 @@
     // =====================================================================
     // DEBTS (UTANG)
     // =====================================================================
+    function getDebtStatus(d) {
+      const paid = Number(d.paidAmount) || 0;
+      const amount = Number(d.amount) || 0;
+      if (d.status === 'paid' || (amount > 0 && paid >= amount)) return { key: 'paid', label: 'Lunas', badge: 'badge-emerald' };
+      if (paid > 0) return { key: 'partial', label: 'Dicicil', badge: 'badge-amber' };
+      return { key: 'unpaid', label: 'Belum Lunas', badge: 'badge-rose' };
+    }
+
+    function toggleDebtHistory(id) {
+      if (expandedDebtHistoryIds.has(id)) expandedDebtHistoryIds.delete(id);
+      else expandedDebtHistoryIds.add(id);
+      renderDebts();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderDebts() {
       const list = document.getElementById('debts-list');
       if (state.debts.length === 0) {
@@ -2300,23 +2583,43 @@
         return;
       }
       list.innerHTML = state.debts.map(d => {
-        const isPaid = d.status === 'paid';
+        const st = getDebtStatus(d);
+        const isPaid = st.key === 'paid';
+        const paidAmount = Math.min(Number(d.amount) || 0, Math.max(0, Number(d.paidAmount) || 0));
+        const remaining = Math.max(0, (Number(d.amount) || 0) - paidAmount);
+        const paidWallet = d.paidFromWalletId ? state.wallets.find(w => w.id === d.paidFromWalletId) : null;
+        const isExpanded = expandedDebtHistoryIds.has(d.id);
+        const historySorted = [...(d.history || [])].sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const historyHtml = historySorted.length === 0
+          ? `<div style="font-size:12px;color:var(--text-muted);">Belum ada riwayat.</div>`
+          : historySorted.map(h => `
+              <div class="history-item">
+                <div class="min-w-0">
+                  <div style="font-weight:600;color:var(--text-main);">${h.type === 'initial' ? 'Utang awal' : 'Pembayaran'}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${formatDate(h.date)}${h.note ? ' • ' + escapeHtml(h.note) : ''}</div>
+                </div>
+                <div class="tabular-nums text-rose" style="font-weight:700;white-space:nowrap;">${formatRupiah(h.amount)}</div>
+              </div>
+            `).join('');
         return `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-              <div>
-                <h3 style="font-size:15px;font-weight:700;">${escapeHtml(d.name)}</h3>
+              <div class="min-w-0">
+                <h3 style="font-size:15px;font-weight:700;" class="truncate">${escapeHtml(d.name)}</h3>
                 <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(d.note || 'Tanpa catatan')}</p>
               </div>
-              <span class="badge ${isPaid ? 'badge-emerald' : 'badge-rose'}">${isPaid ? 'Lunas' : 'Belum Lunas'}</span>
+              <span class="badge ${st.badge}">${st.label}</span>
             </div>
             <p class="kpi-value tabular-nums ${isPaid ? 'text-muted' : 'text-rose'}" style="margin-top:14px;">${formatRupiah(d.amount)}</p>
             <p class="kpi-meta">Jatuh tempo: ${formatDate(d.dueDate)}</p>
-            <div style="display:flex;gap:8px;margin-top:12px;">
-              <button class="btn btn-sm ${isPaid ? 'btn-secondary' : 'btn-emerald-soft'}" onclick="toggleDebtStatus('${d.id}')">
-                ${isPaid ? 'Tandai Belum Lunas' : 'Tandai Lunas'}
-              </button>
+            ${paidAmount > 0 ? `<p class="kpi-meta" style="margin-top:4px;">Dibayar: ${formatRupiah(paidAmount)}${remaining > 0 ? ` • Sisa: ${formatRupiah(remaining)}` : ''}${isPaid ? `${d.paidAt ? ` • ${formatDate(d.paidAt)}` : ''}${paidWallet ? ` • ${escapeHtml(paidWallet.name)}` : ''}` : ''}</p>` : ''}
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              ${!isPaid ? `<button class="btn btn-sm btn-emerald-soft" onclick="openPayDebtModal('${d.id}')"><i data-lucide="banknote" style="width:13px;height:13px;"></i> Bayar</button>` : `<button class="btn btn-sm btn-secondary" onclick="markDebtUnpaid('${d.id}')">Tandai Belum Lunas</button>`}
+              <button class="btn btn-sm btn-secondary" onclick="toggleDebtHistory('${d.id}')"><i data-lucide="history" style="width:13px;height:13px;"></i> Riwayat (${(d.history || []).length})</button>
               <button class="btn btn-sm btn-ghost" onclick="deleteDebt('${d.id}')">Hapus</button>
+            </div>
+            <div class="piutang-history ${isExpanded ? 'open' : ''}">
+              ${historyHtml}
             </div>
           </div>
         `;
@@ -2360,8 +2663,18 @@
         name: fd.get('name').trim(),
         amount: Number(fd.get('amount') || 0),
         dueDate: fd.get('dueDate'),
-        note: fd.get('note').trim(),
-        status: 'unpaid'
+        note: (fd.get('note') || '').trim(),
+        status: 'unpaid',
+        paidAmount: 0,
+        paidAt: '',
+        paidFromWalletId: '',
+        history: [{
+          id: generateId('dh'),
+          type: 'initial',
+          amount: Number(fd.get('amount') || 0),
+          date: fd.get('dueDate') || isoDateOffset(0),
+          note: (fd.get('note') || '').trim() || 'Utang awal'
+        }]
       });
       saveState();
       closeModal();
@@ -2369,13 +2682,116 @@
       showToast('Catatan utang ditambahkan.', 'success');
     }
 
-    function toggleDebtStatus(id) {
+    function openPayDebtModal(id) {
+      const d = state.debts.find(x => x.id === id);
+      if (!d || getDebtStatus(d).key === 'paid') return;
+      const paidAmount = Math.max(0, Number(d.paidAmount) || 0);
+      const remaining = Math.max(0, (Number(d.amount) || 0) - paidAmount);
+      const walletOptions = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${formatRupiah(w.balance)})</option>`).join('');
+      openModal(`Bayar Utang • ${d.name}`, `
+        <form onsubmit="submitPayDebt(event, '${d.id}')">
+          <div class="info-box">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">Sisa Utang</span>
+            <span class="tabular-nums" style="font-size:17px;font-weight:800;color:var(--rose);">${formatRupiah(remaining)}</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nominal Bayar (Rp)</label>
+            <input class="form-input tabular-nums" type="number" name="amount" min="1" max="${remaining}" value="${remaining}" required />
+            <span class="form-hint">Boleh bayar sebagian. Maksimal ${formatRupiah(remaining)}.</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Bayar dari Dompet</label>
+              <select class="form-select" name="walletId">
+                <option value="">Tanpa dompet (tidak memotong saldo)</option>
+                ${walletOptions}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tanggal Bayar</label>
+              <input class="form-input" type="date" name="date" value="${isoDateOffset(0)}" required />
+            </div>
+          </div>
+          <p class="form-hint">Jika memilih dompet, saldo dompet akan berkurang dan tercatat di riwayat. Pembayaran tidak bisa melebihi saldo dompet.</p>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn btn-emerald">Bayar Sekarang</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitPayDebt(e, id) {
+      e.preventDefault();
+      const d = state.debts.find(x => x.id === id);
+      if (!d || getDebtStatus(d).key === 'paid') return;
+      const fd = new FormData(e.target);
+      const walletId = fd.get('walletId') || '';
+      const date = fd.get('date') || isoDateOffset(0);
+      const paidAmount = Math.max(0, Number(d.paidAmount) || 0);
+      const remaining = Math.max(0, (Number(d.amount) || 0) - paidAmount);
+      const amount = Number(fd.get('amount') || 0);
+      if (amount <= 0) return showToast('Nominal harus lebih dari 0.', 'error');
+      if (amount > remaining) return showToast(`Nominal melebihi sisa utang (${formatRupiah(remaining)}).`, 'error');
+
+      const wallet = walletId ? state.wallets.find(w => w.id === walletId) : null;
+      if (walletId && !wallet) return showToast('Dompet sumber pembayaran tidak ditemukan.', 'error');
+      if (wallet && amount > Number(wallet.balance || 0)) {
+        return showToast(`Saldo ${wallet.name} tidak cukup. Sisa saldo ${formatRupiah(wallet.balance)}.`, 'error');
+      }
+
+      if (wallet) {
+        wallet.balance = Number(wallet.balance || 0) - amount;
+        pushWalletHistory(wallet, {
+          type: 'expense',
+          amount,
+          date,
+          note: `Bayar utang: ${d.name}`
+        });
+        state.transactions.push({
+          id: generateId('t'),
+          type: 'expense',
+          title: `Bayar utang: ${d.name}`,
+          amount,
+          date,
+          walletId,
+          category: 'Utang'
+        });
+      }
+
+      d.paidAmount = Math.min(Number(d.amount) || 0, paidAmount + amount);
+      if (!Array.isArray(d.history)) d.history = [];
+      d.history.push({
+        id: generateId('dh'),
+        type: 'payment',
+        amount,
+        date,
+        note: wallet ? `Dari ${wallet.name}` : 'Tanpa dompet'
+      });
+      if (d.paidAmount >= Number(d.amount || 0)) {
+        d.status = 'paid';
+        d.paidAt = date;
+        d.paidFromWalletId = wallet ? wallet.id : '';
+      } else {
+        d.status = 'unpaid';
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(d.status === 'paid' ? `Utang ${d.name} berhasil dilunasi.` : `Pembayaran ${formatRupiah(amount)} untuk ${d.name} dicatat.`, 'success');
+    }
+
+    function markDebtUnpaid(id) {
       const d = state.debts.find(x => x.id === id);
       if (!d) return;
-      d.status = d.status === 'paid' ? 'unpaid' : 'paid';
+      d.status = 'unpaid';
+      d.paidAmount = 0;
+      d.paidAt = '';
+      d.paidFromWalletId = '';
       saveState();
       renderAll();
-      showToast(d.status === 'paid' ? 'Utang ditandai lunas.' : 'Utang dikembalikan ke belum lunas.');
+      showToast('Utang dikembalikan ke belum lunas. (Saldo/riwayat pembayaran sebelumnya tidak diubah otomatis.)');
     }
 
     function deleteDebt(id) {
@@ -2606,21 +3022,29 @@
           { id: generateId('rh'), type: 'initial', amount, date, note: note || 'Piutang awal' }
         ]
       };
+      const sourceWallet = walletId ? state.wallets.find(x => x.id === walletId) : null;
+      if (sourceWallet && amount > sourceWallet.balance) {
+        return showToast(`Saldo ${sourceWallet.name} tidak cukup. Saldo tersedia ${formatRupiah(sourceWallet.balance)}.`, 'error');
+      }
+
       state.receivables.unshift(newItem);
 
-      if (walletId) {
-        const w = state.wallets.find(x => x.id === walletId);
-        if (w) {
-          w.balance -= amount;
-          state.transactions.push({
-            id: generateId('t'),
-            type: 'expense',
-            title: `Piutang ke ${name}`,
-            amount,
-            walletId,
-            date
-          });
-        }
+      if (sourceWallet) {
+        sourceWallet.balance -= amount;
+        pushWalletHistory(sourceWallet, {
+          type: 'expense',
+          amount,
+          date,
+          note: `Piutang ke ${name}`
+        });
+        state.transactions.push({
+          id: generateId('t'),
+          type: 'expense',
+          title: `Piutang ke ${name}`,
+          amount,
+          walletId,
+          date
+        });
       }
 
       saveState();
@@ -2714,6 +3138,12 @@
         const w = state.wallets.find(x => x.id === walletId);
         if (w) {
           w.balance += amount;
+          pushWalletHistory(w, {
+            type: 'income',
+            amount,
+            date,
+            note: `Bayar piutang dari ${r.name}`
+          });
           state.transactions.push({
             id: generateId('t'),
             type: 'income',
@@ -3299,12 +3729,7 @@
       if (!keys.some(k => Array.isArray(data[k]))) throw new Error('File backup tidak berisi data SakuKu.');
 
       return {
-        wallets: Array.isArray(data.wallets) ? data.wallets.map(w => ({
-          id: w.id || generateId('w'),
-          name: String(w.name || 'Tanpa Nama'),
-          type: String(w.type || 'Tunai'),
-          balance: Number(w.balance) || 0
-        })) : [],
+        wallets: Array.isArray(data.wallets) ? data.wallets.map(normalizeWallet) : [],
         transactions: Array.isArray(data.transactions) ? data.transactions.map(t => ({
           id: t.id || generateId('t'),
           type: t.type === 'income' ? 'income' : 'expense',
@@ -3314,14 +3739,7 @@
           date: t.date || isoDateOffset(0),
           category: String(t.category || 'Lainnya')
         })) : [],
-        debts: Array.isArray(data.debts) ? data.debts.map(d => ({
-          id: d.id || generateId('d'),
-          name: String(d.name || 'Tanpa Nama'),
-          amount: Number(d.amount) || 0,
-          dueDate: d.dueDate || '',
-          note: d.note || '',
-          status: d.status === 'paid' ? 'paid' : 'unpaid'
-        })) : [],
+        debts: Array.isArray(data.debts) ? data.debts.map(normalizeDebt) : [],
         receivables: Array.isArray(data.receivables) ? data.receivables.map(normalizeReceivable) : [],
         savings: Array.isArray(data.savings) ? data.savings.map(s => ({
           id: s.id || generateId('s'),
@@ -3370,6 +3788,7 @@
       state = pendingImport;
       pendingImport = null;
       expandedHistoryIds.clear();
+      expandedDebtHistoryIds.clear();
       saveState();
       closeModal();
       renderAll();

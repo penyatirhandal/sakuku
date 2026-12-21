@@ -8,6 +8,9 @@ Repo: [github.com/penyatirhandal/sakuku](https://github.com/penyatirhandal/sakuk
 
 - **Dashboard** — ringkasan saldo, pemasukan, pengeluaran, tabungan, grafik arus kas, dan transaksi terbaru.
 - **Dompet, Utang, Piutang, Target Tabungan** — pencatatan lengkap dengan cicilan/riwayat piutang.
+- **Dompet** — tombol tambah/kurangi saldo per dompet dengan riwayat aksi.
+- **Transaksi aman** — pengeluaran ditolak jika nominal melebihi saldo dompet sumber.
+- **Utang** — tombol bayar utang (bisa pilih dompet, saldo otomatis berkurang & tercatat).
 - **Pengaturan** (tab **Atur**):
   - **Tema Tampilan** — mode terang (putih) & gelap, tersimpan otomatis dan ikon status bar Android mengikuti.
   - **Bar Status HP** — tampilkan atau sembunyikan bar status (jam, baterai, sinyal) bila mengganggu; preferensi tersimpan otomatis.
